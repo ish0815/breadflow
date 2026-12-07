@@ -9,6 +9,23 @@ Go to the BreadFlow login page and select the "Owner" tab, then enter your email
 and password. You will be signed out automatically after 8 hours of inactivity,
 so you may need to log in again if you have not used it for a while.
 
+## Products
+
+From the sidebar, go to Products. This is your master list of everything Bread
+Staple makes, the one you build a client's catalogue from.
+
+To add a product, click to add a new one and fill in its name, category (Bread,
+Pastry, or Savoury), base price, pack size, and whether GST applies to it. Most
+bakery products are GST-free under the ATO food exemption, so leave that box
+unticked unless you know a particular item should be taxed.
+
+To change any of these details later, open the product and edit it.
+
+If you stop making a product, deactivate it rather than trying to delete it.
+Deactivating keeps every past order and invoice that included it intact, and
+simply stops it being offered when you build or edit a client's catalogue. You
+can reactivate it later if you bring it back.
+
 ## Adding a new client
 
 1. From the sidebar, go to Clients.
@@ -16,7 +33,8 @@ so you may need to log in again if you have not used it for a while.
 3. Fill in their business name, ABN, delivery zone, their two fixed delivery
    days, and the delivery charge.
 4. Tick the products this client is allowed to order, and set the price and pack
-   size you have agreed with them for each one.
+   size you have agreed with them for each one. Only active products from the
+   Products page show up here, so add any missing product there first.
 5. Set a temporary password for them. BreadFlow emails them their login details
    automatically. If that email ever fails to send, you will see a message
    telling you to pass the login details on yourself.
@@ -82,9 +100,24 @@ photo as proof.
 
 This assumes Bread Staple has one active driver account set up. If you ever see
 a message saying an order was approved but no driver could be assigned, it means
-there is no active driver account yet, ask your developer to set one up. Setting
-up a new driver's account is not yet a button in your dashboard, so for now that
-part still goes through your developer.
+there is no active driver account, see Team accounts below to add one.
+
+## Team accounts (owners and drivers)
+
+From the sidebar, go to Team. This is where you add logins for your driver, and
+for a second owner (for example, adding Ketki alongside Bhargav, or the other
+way around).
+
+To add one, click to add a new account, choose whether it is an Owner or a
+Driver login, enter their email, and set a temporary password. BreadFlow shows
+you that password once on screen after you create the account, so note it down
+and pass it on to them yourself, it is not emailed automatically the way a new
+client's login is.
+
+If someone leaves or a driver account is no longer needed, deactivate their
+account from this page rather than deleting it. You cannot deactivate your own
+account, and BreadFlow will not let you deactivate the last remaining active
+owner account, so Bread Staple can never be locked out of its own system.
 
 ## Analytics
 

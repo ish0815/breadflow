@@ -1,0 +1,58 @@
+{% extends "owner_base.html" %}
+
+{% block title %}Team - BreadFlow{% endblock %}
+
+{% block owner_content %}
+<div class="order-page">
+    <header class="order-header client-list-header">
+        <div>
+            <h1>Team</h1>
+            <p class="order-subtext">{{ accounts|length }} total</p>
+        </div>
+        <a class="btn-primary btn-inline" href="{{ url_for('owner.add_team_account') }}">+ Add Account</a>
+    </header>
+
+    <main class="client-table-wrap">
+        {% if not accounts %}
+        <p>No owner or driver accounts yet.</p>
+        {% else %}
+        <table class="client-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in accounts %}
+                <tr>
+                    <td>{{ account.email }}</td>
+                    <td>{{ account.role|capitalize }}</td>
+                    <td>
+                        {% if account.is_active %}
+                        <span class="status-pill status-active">Active</span>
+                        {% else %}
+                        <span class="status-pill status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if account.is_active %}
+                        <form method="post" action="{{ url_for('owner.deactivate_team_account', user_id=account.user_id) }}">
+                            <button type="submit" class="btn-deactivate">Deactivate</button>
+                        </form>
+                        {% else %}
+                        <form method="post" action="{{ url_for('owner.reactivate_team_account', user_id=account.user_id) }}">
+                            <button type="submit" class="btn-reactivate">Reactivate</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

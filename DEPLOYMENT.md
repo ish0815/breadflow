@@ -83,8 +83,11 @@ demo data. That file must never be used in production.
    ```
    It will ask for the first owner's name, email, and password, and hide the
    password while typing.
-3. After that, log in as that owner and add real clients, products, and drivers
-   through the app itself.
+3. After that, log in as that owner. The setup script only creates one owner
+   login, so if both Bhargav and Ketki need their own account, add the second
+   one from the Team page in the app (Team, then add an Owner account), the
+   same place a driver account is added. Products and clients are also set up
+   from the app itself, under Products and Clients.
 
 ## Running the app with Gunicorn
 
@@ -95,9 +98,10 @@ server, which is not designed to handle real traffic safely. Instead run:
 gunicorn --bind 127.0.0.1:8000 wsgi:app
 ```
 
-`wsgi.py` is the entry point and also applies any database schema updates on
-startup. Put this command behind a process manager (systemd, or a supervisor
-tool) so it restarts automatically if it crashes or the server reboots.
+`wsgi.py` is the entry point. Loading it applies any database schema updates
+automatically, the same way starting the app any other way does. Put this
+command behind a process manager (systemd, or a supervisor tool) so it
+restarts automatically if it crashes or the server reboots.
 
 ## HTTPS is required
 

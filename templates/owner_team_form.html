@@ -1,0 +1,45 @@
+{% extends "owner_base.html" %}
+
+{% block title %}Add Account - BreadFlow{% endblock %}
+
+{% block owner_content %}
+<div class="order-page">
+    <header class="order-header">
+        <h1>Add Account</h1>
+        <p class="order-subtext">All fields marked * are required.</p>
+    </header>
+
+    <main class="client-form-wrap">
+        {% if error %}
+        <div class="error-banner" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('owner.add_team_account') }}" novalidate>
+            <div class="field">
+                <label for="role">Role *</label>
+                <select id="role" name="role">
+                    <option value="owner" {% if form_data.get('role', 'owner') == 'owner' %}selected{% endif %}>Owner</option>
+                    <option value="driver" {% if form_data.get('role') == 'driver' %}selected{% endif %}>Driver</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" maxlength="254"
+                       placeholder="e.g. ketki@breadstaple.com.au" value="{{ form_data.get('email', '') }}">
+            </div>
+
+            <div class="field">
+                <label for="temp_password">Temporary Password *</label>
+                <input type="text" id="temp_password" name="temp_password" maxlength="72"
+                       placeholder="At least 8 characters" value="{{ form_data.get('temp_password', '') }}">
+            </div>
+
+            <div class="client-form-actions">
+                <button type="submit" class="btn-primary">Create Account</button>
+                <a class="btn-cancel" href="{{ url_for('owner.team_list') }}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+{% endblock %}

@@ -38,6 +38,11 @@ app.register_blueprint(analytics_bp)
 # so a deployment with no SECRET_KEY set fails loudly at startup instead of running insecurely
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 
+# runs schema.sql + migrations on import, not just under __main__ below -- so this
+# is applied however app.py ends up loaded: `python app.py`, gunicorn via wsgi.py, or
+# a test script importing `app` directly. Safe to repeat (see database/db.py).
+init_db()
+
 # runtime-written folders (proof-of-delivery photos, generated invoice PDFs) -- created
 # up front so a fresh deployment doesn't depend on the first upload/invoice to make them
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -129,6 +134,5 @@ def client_dashboard():
 
 
 if __name__ == "__main__":
-    init_db()
     # debug stays off unless explicitly opted into -- never enabled by default in production
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

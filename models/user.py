@@ -1,6 +1,7 @@
 # models/user.py -- User: base class for Owner/Client/Driver. One users table for FR-A1/FR-A3 login.
 
 import re
+import sqlite3
 
 import bcrypt
 
@@ -31,6 +32,11 @@ class InvalidCredentialsError(AuthenticationError):
 
 # Correct password, but the account is deactivated.
 class AccountDeactivatedError(AuthenticationError):
+    pass
+
+
+# Bad input, or a uniqueness clash on email, when creating an owner/driver login.
+class StaffAccountValidationError(Exception):
     pass
 
 
@@ -139,6 +145,57 @@ class User:
         finally:
             # closed here, after _build_from_row() is done with it
             connection.close()
+
+    # Creates an owner or driver login -- Bhargav/Ketki, or a delivery driver. Clients
+    # have their own Client.create() instead, since they need extra business fields
+    # (business_name, ABN, delivery zone/days) this simpler account never has.
+    @classmethod
+    def create_staff(cls, email, password, role):
+        if role not in ("owner", "driver"):
+            raise StaffAccountValidationError("Role must be owner or driver")
+
+        # -- existence / type ------------------------------------------------
+        if not isinstance(email, str) or not isinstance(password, str):
+            raise StaffAccountValidationError("Please fill in all required fields")
+
+        email = email.strip()
+        if not email or not password:
+            raise StaffAccountValidationError("Please fill in all required fields")
+
+        # -- range / reasonableness -----------------------------------------
+        if len(email) > MAX_EMAIL_LENGTH:
+            raise StaffAccountValidationError("Enter a valid email address")
+        if len(password) < MIN_PASSWORD_LENGTH:
+            raise StaffAccountValidationError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise StaffAccountValidationError("Password is too long")
+
+        # -- format -----------------------------------------------------
+        if not EMAIL_PATTERN.match(email):
+            raise StaffAccountValidationError("Enter a valid email address")
+
+        password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        connection = get_db_connection()
+        try:
+            try:
+                cursor = connection.execute(
+                    "INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)",
+                    (email, password_hash, role),
+                )
+            except sqlite3.IntegrityError:
+                raise StaffAccountValidationError("An account with this email already exists")
+            connection.commit()
+            row = connection.execute(
+                "SELECT * FROM users WHERE user_id = ?", (cursor.lastrowid,)
+            ).fetchone()
+        finally:
+            connection.close()
+
+        if role == "owner":
+            from models.owner import Owner
+            return Owner(row["user_id"], row["email"], row["password_hash"], row["is_active"], row["login_at"])
+        from models.driver import Driver
+        return Driver(row["user_id"], row["email"], row["password_hash"], row["is_active"], row["login_at"])
 
     # Builds the right subclass for a users row; Client needs a joined second query.
     @staticmethod

@@ -22,8 +22,12 @@
                href="{{ url_for('invoices.owner_invoices') }}">Invoices</a>
             <a class="owner-nav-item {% if request.endpoint and request.endpoint.startswith('analytics.') %}active{% endif %}"
                href="{{ url_for('analytics.dashboard') }}">Analytics</a>
-            <a class="owner-nav-item {% if request.endpoint and request.endpoint.startswith('owner.') %}active{% endif %}"
+            <a class="owner-nav-item {% if request.path.startswith('/owner/clients') %}active{% endif %}"
                href="{{ url_for('owner.client_list') }}">Clients</a>
+            <a class="owner-nav-item {% if request.path.startswith('/owner/products') %}active{% endif %}"
+               href="{{ url_for('owner.product_list') }}">Products</a>
+            <a class="owner-nav-item {% if request.path.startswith('/owner/team') %}active{% endif %}"
+               href="{{ url_for('owner.team_list') }}">Team</a>
         </nav>
 
         <div class="owner-sidebar-footer">

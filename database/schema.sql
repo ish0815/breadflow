@@ -36,7 +36,10 @@ CREATE TABLE IF NOT EXISTS products (
     pack_size      INTEGER NOT NULL CHECK (pack_size > 0),
     -- Section 7.2: most bakery goods are ATO GST-exempt food; flag defaults free,
     -- owner can override per product if a future non-exempt item is added
-    gst_applicable INTEGER NOT NULL DEFAULT 0 CHECK (gst_applicable IN (0, 1))
+    gst_applicable INTEGER NOT NULL DEFAULT 0 CHECK (gst_applicable IN (0, 1)),
+    -- discontinued products are deactivated, never deleted -- order_lines/invoice_lines
+    -- reference product_id, so a hard delete would break historical orders/invoices
+    is_active      INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
 );
 
 -- ClientCatalogue (FR-B2): gates what a client can see/order -- no row here, no access.

@@ -45,6 +45,20 @@ def _migrate_orders_rejection_reason(connection):
     connection.commit()
 
 
+# Adds products.is_active to a pre-existing DB (owner Products page, discontinuing a
+# product without breaking historical orders). Same safe-every-startup pattern as
+# _migrate_products_gst_applicable -- existing rows default to active (1).
+def _migrate_products_is_active(connection):
+    columns = {row["name"] for row in connection.execute("PRAGMA table_info(products)")}
+    if "is_active" in columns:
+        return
+    connection.execute(
+        "ALTER TABLE products ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1 "
+        "CHECK (is_active IN (0, 1))"
+    )
+    connection.commit()
+
+
 # Runs schema.sql. Safe on every startup -- all CREATE TABLEs use IF NOT EXISTS.
 def init_db():
     connection = get_db_connection()
@@ -52,4 +66,5 @@ def init_db():
         connection.executescript(schema_file.read())
     _migrate_products_gst_applicable(connection)
     _migrate_orders_rejection_reason(connection)
+    _migrate_products_is_active(connection)
     connection.close()
