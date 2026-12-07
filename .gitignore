@@ -221,3 +221,6 @@ CLAUDE.md
 
 # FR-E2 proof-of-delivery photos -- generated at runtime, unlike breadflow.db
 instance/uploads/
+
+# FR-D1 generated invoice PDFs -- same convention as instance/uploads/ above
+instance/invoices/

@@ -11,16 +11,18 @@ from database.db import init_db
 from email_utils import mail
 from models.analytics import Analytics, fy_start_year, resolve_period_bounds
 from models.client import Client
+from models.invoice import PDF_DIR
 from models.order import Order
 from routes.analytics import analytics_bp
 from routes.auth import auth_bp, login_required
-from routes.driver import driver_bp
+from routes.driver import UPLOAD_DIR, driver_bp
 from routes.invoices import invoices_bp
 from routes.orders import orders_bp
 from routes.owner import owner_bp
 from routes.production import production_bp
 
-# loads .env (gitignored) so MAIL_USERNAME/PASSWORD/DEFAULT_SENDER below are set locally
+# loads .env (gitignored) so SECRET_KEY/MAIL_* below are set locally; in production
+# these are set directly in the host environment, and this call is a no-op
 load_dotenv()
 
 app = Flask(__name__)
@@ -32,8 +34,14 @@ app.register_blueprint(invoices_bp)
 app.register_blueprint(driver_bp)
 app.register_blueprint(analytics_bp)
 
-# signs the session cookie so it can't be forged; env var in prod, dev fallback locally
-app.config["SECRET_KEY"] = os.environ.get("BREADFLOW_SECRET_KEY", "dev-only-insecure-key")
+# signs the session cookie so it can't be forged (NF-06) -- no hardcoded fallback,
+# so a deployment with no SECRET_KEY set fails loudly at startup instead of running insecurely
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
+# runtime-written folders (proof-of-delivery photos, generated invoice PDFs) -- created
+# up front so a fresh deployment doesn't depend on the first upload/invoice to make them
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+PDF_DIR.mkdir(parents=True, exist_ok=True)
 
 # FR-A1: 8hr inactivity timeout (Flask refreshes expiry each request)
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
@@ -110,4 +118,5 @@ def client_dashboard():
 
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True)
+    # debug stays off unless explicitly opted into -- never enabled by default in production
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
