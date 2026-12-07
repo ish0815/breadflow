@@ -204,6 +204,17 @@ def reactivate_client(client_id):
     return redirect(url_for("owner.client_list"))
 
 
+# For when a client forgets their password -- generates a fresh one and shows it
+# once (User.reset_password(), inherited). The client never sees their old one.
+@owner_bp.route("/owner/clients/<int:client_id>/reset-password", methods=["POST"])
+@login_required("owner")
+def reset_client_password(client_id):
+    client = Client.load_by_client_id(client_id)
+    new_password = client.reset_password()
+    flash(f"Password reset for {client.business_name}. Temporary password: {new_password}", "success")
+    return redirect(url_for("owner.client_list"))
+
+
 # ---- Products: master catalogue management -----------------------------
 
 # Owner sees every product, including discontinued ones (status pill shows which).
@@ -385,4 +396,17 @@ def reactivate_team_account(user_id):
         abort(404)
     account.reactivate()
     flash(f"{account.email} reactivated.", "success")
+    return redirect(url_for("owner.team_list"))
+
+
+# For when an owner or driver forgets their password -- same reset-and-show-once
+# flow as reset_client_password() above.
+@owner_bp.route("/owner/team/<int:user_id>/reset-password", methods=["POST"])
+@login_required("owner")
+def reset_team_account_password(user_id):
+    account = _load_team_account(user_id)
+    if account is None:
+        abort(404)
+    new_password = account.reset_password()
+    flash(f"Password reset for {account.email}. Temporary password: {new_password}", "success")
     return redirect(url_for("owner.team_list"))

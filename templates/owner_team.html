@@ -38,6 +38,9 @@
                         {% endif %}
                     </td>
                     <td>
+                        <form method="post" action="{{ url_for('owner.reset_team_account_password', user_id=account.user_id) }}">
+                            <button type="submit" class="btn-reset">Reset Password</button>
+                        </form>
                         {% if account.is_active %}
                         <form method="post" action="{{ url_for('owner.deactivate_team_account', user_id=account.user_id) }}">
                             <button type="submit" class="btn-deactivate">Deactivate</button>

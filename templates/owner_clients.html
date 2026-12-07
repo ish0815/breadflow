@@ -45,6 +45,9 @@
                     </td>
                     <td>
                         <a class="btn-inline" href="{{ url_for('owner.edit_client_products', client_id=client.client_id) }}">Edit Catalogue</a>
+                        <form method="post" action="{{ url_for('owner.reset_client_password', client_id=client.client_id) }}">
+                            <button type="submit" class="btn-reset">Reset Password</button>
+                        </form>
                         {% if client.is_active %}
                         <form method="post" action="{{ url_for('owner.deactivate_client', client_id=client.client_id) }}">
                             <button type="submit" class="btn-deactivate">Deactivate</button>

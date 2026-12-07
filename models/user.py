@@ -1,6 +1,7 @@
 # models/user.py -- User: base class for Owner/Client/Driver. One users table for FR-A1/FR-A3 login.
 
 import re
+import secrets
 import sqlite3
 
 import bcrypt
@@ -13,6 +14,12 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_EMAIL_LENGTH = 254      # data dictionary: "Max 254 chars"
 MIN_PASSWORD_LENGTH = 8     # data dictionary: "Min 8 characters"
 MAX_PASSWORD_BYTES = 72     # bcrypt silently truncates past 72 bytes
+
+
+# Used by User.reset_password() -- an owner-triggered reset, so the result only
+# ever needs to be shown once on screen, never typed in by the person choosing it.
+def generate_temp_password():
+    return secrets.token_urlsafe(9)
 
 
 # Base class for FR-A1 login failures; never raised directly.
@@ -234,6 +241,41 @@ class User:
         finally:
             connection.close()
         self._is_active = False
+
+    # Shared by change_password()/reset_password() -- writes the new hash and
+    # keeps this in-memory instance in sync with it, same pattern as deactivate().
+    def _set_password_hash(self, new_hash):
+        connection = get_db_connection()
+        try:
+            connection.execute(
+                "UPDATE users SET password_hash = ? WHERE user_id = ?", (new_hash, self._user_id)
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        self._password_hash = new_hash
+
+    # Self-service password change (any role) -- requires the current password,
+    # unlike reset_password() below, since the account holder is doing this themselves.
+    def change_password(self, current_password, new_password):
+        if not isinstance(current_password, str) or not isinstance(new_password, str):
+            raise ValidationError("Please fill in all required fields")
+        if not bcrypt.checkpw(current_password.encode("utf-8"), self._password_hash.encode("utf-8")):
+            raise InvalidCredentialsError("Current password is incorrect")
+        if len(new_password) < MIN_PASSWORD_LENGTH:
+            raise ValidationError(f"New password must be at least {MIN_PASSWORD_LENGTH} characters")
+        if len(new_password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise ValidationError("New password is too long")
+
+        self._set_password_hash(bcrypt.hashpw(new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8"))
+
+    # Owner-triggered reset for someone who forgot their password -- no current
+    # password needed, since the owner is acting on the account holder's behalf.
+    # Returns the new plaintext password so the owner can show it once on screen.
+    def reset_password(self):
+        new_password = generate_temp_password()
+        self._set_password_hash(bcrypt.hashpw(new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8"))
+        return new_password
 
     # Re-enables the account (Module A) -- mirrors deactivate().
     def reactivate(self):

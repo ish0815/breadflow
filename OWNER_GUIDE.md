@@ -9,6 +9,18 @@ Go to the BreadFlow login page and select the "Owner" tab, then enter your email
 and password. You will be signed out automatically after 8 hours of inactivity,
 so you may need to log in again if you have not used it for a while.
 
+## Changing your password
+
+Anyone logged in, owner, client, or driver, can change their own password from
+a "Change Password" link in their portal (in your sidebar for owners, on the
+dashboard for clients, near the logout button for drivers). You will be asked
+for your current password plus the new one twice, so a typo does not lock you
+out.
+
+If you have forgotten your password rather than just wanting to change it, you
+cannot do this yourself, since it needs your current password. Ask another
+owner to reset it for you, see below.
+
 ## Products
 
 From the sidebar, go to Products. This is your master list of everything Bread
@@ -55,6 +67,11 @@ their client record.
 If a client should no longer be able to log in or order, deactivate them from the
 Clients list instead of deleting them, so their order and invoice history is kept.
 You can reactivate them later the same way.
+
+If a client forgets their password, click Reset Password next to their name on
+the Clients list. BreadFlow generates a new temporary password and shows it once
+on screen, note it down and pass it on to them yourself, the same way you would
+their original login details if the welcome email had failed to send.
 
 ## Approving or rejecting orders
 
@@ -118,6 +135,10 @@ If someone leaves or a driver account is no longer needed, deactivate their
 account from this page rather than deleting it. You cannot deactivate your own
 account, and BreadFlow will not let you deactivate the last remaining active
 owner account, so Bread Staple can never be locked out of its own system.
+
+If an owner or driver forgets their password, click Reset Password next to
+their account on this page, the same way as for a client, it shows the new
+temporary password once so you can pass it on.
 
 ## Analytics
 

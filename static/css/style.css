@@ -758,13 +758,25 @@ body {
 }
 
 .btn-deactivate,
-.btn-reactivate {
+.btn-reactivate,
+.btn-reset {
     padding: 8px 14px;
     border-radius: 6px;
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
     border: none;
+}
+
+/* neutral accent -- resetting a password isn't a status change like
+   deactivate (red) / reactivate (teal), so it gets its own warm-brown tone */
+.btn-reset {
+    background: #F1E7DD;
+    color: var(--warm-brown);
+}
+
+.btn-reset:hover {
+    background: #E6D7C7;
 }
 
 .btn-deactivate {

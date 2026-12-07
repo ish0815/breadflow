@@ -130,6 +130,7 @@ def client_dashboard():
         (url_for("orders.client_order_form"), "Place an order"),
         (url_for("orders.client_order_history"), "Order history"),
         (url_for("invoices.client_invoices"), "View invoices"),
+        (url_for("auth.change_password"), "Change password"),
     ])
 
 

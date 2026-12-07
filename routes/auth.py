@@ -1,9 +1,11 @@
-# routes/auth.py -- Module A: login, logout, and the FR-A3 RBAC decorator.
+# routes/auth.py -- Module A: login, logout, the FR-A3 RBAC decorator, and
+# self-service password change (any logged-in role).
 
 from functools import wraps
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
+from database.db import get_db_connection
 from models.user import (
     AccountDeactivatedError,
     InvalidCredentialsError,
@@ -80,3 +82,59 @@ def login_required(role):
             return view_func(*args, **kwargs)
         return wrapped
     return decorator
+
+
+# Any logged-in role -- for shared account self-service pages like change_password
+# below, where the action is the same regardless of whether you're the owner,
+# a client, or a driver.
+def login_required_any_role(view_func):
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        if session.get("user_id") is None:
+            return redirect(url_for("auth.login"))
+        return view_func(*args, **kwargs)
+    return wrapped
+
+
+# Loads the logged-in session's own account as the right Owner/Client/Driver
+# subclass, reusing User._build_from_row()'s role dispatch (same as authenticate()).
+def _load_current_account():
+    connection = get_db_connection()
+    try:
+        row = connection.execute(
+            "SELECT * FROM users WHERE user_id = ?", (session["user_id"],)
+        ).fetchone()
+        if row is None:
+            return None
+        return User._build_from_row(row, connection)
+    finally:
+        connection.close()
+
+
+# Self-service password change, open to any role. Requires the current password,
+# unlike the owner-triggered reset buttons on the Clients/Team pages.
+@auth_bp.route("/account/password", methods=["GET", "POST"])
+@login_required_any_role
+def change_password():
+    dashboard_endpoint = DASHBOARD_ENDPOINT[session["role"]]
+
+    if request.method == "GET":
+        return render_template("change_password.html", error=None, dashboard_endpoint=dashboard_endpoint)
+
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+    if new_password != confirm_password:
+        return render_template(
+            "change_password.html", error="New passwords do not match", dashboard_endpoint=dashboard_endpoint
+        ), 400
+
+    account = _load_current_account()
+    try:
+        account.change_password(request.form.get("current_password", ""), new_password)
+    except (ValidationError, InvalidCredentialsError) as exc:
+        return render_template(
+            "change_password.html", error=str(exc), dashboard_endpoint=dashboard_endpoint
+        ), 400
+
+    flash("Password changed.", "success")
+    return redirect(url_for(dashboard_endpoint))

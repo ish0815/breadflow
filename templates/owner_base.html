@@ -28,6 +28,8 @@
                href="{{ url_for('owner.product_list') }}">Products</a>
             <a class="owner-nav-item {% if request.path.startswith('/owner/team') %}active{% endif %}"
                href="{{ url_for('owner.team_list') }}">Team</a>
+            <a class="owner-nav-item {% if request.path == '/account/password' %}active{% endif %}"
+               href="{{ url_for('auth.change_password') }}">Change Password</a>
         </nav>
 
         <div class="owner-sidebar-footer">
