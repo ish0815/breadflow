@@ -8,6 +8,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from business_profile import BUSINESS_LEGAL_NAME, BUSINESS_LOCATION
 from database.db import get_db_connection
 from models.invoice_line import InvoiceLine
 
@@ -16,9 +17,6 @@ GST_RATE = 0.10  # FR-D1: 10% GST on the taxable bucket only
 # same convention as db.py's DATABASE_PATH -- absolute, so PDF writes don't
 # depend on the process's working directory
 PDF_DIR = Path(__file__).resolve().parent.parent / "instance" / "invoices"
-
-BREAD_STAPLE_NAME = "Bread Staple Bakery"
-BREAD_STAPLE_LOCATION = "Williamstown North, VIC"
 
 
 # send()/mark_paid() called on an invoice not in the required prior state.
@@ -298,8 +296,8 @@ class Invoice:
         doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm)
 
         story = [
-            Paragraph(BREAD_STAPLE_NAME, styles["Title"]),
-            Paragraph(BREAD_STAPLE_LOCATION, styles["Normal"]),
+            Paragraph(BUSINESS_LEGAL_NAME, styles["Title"]),
+            Paragraph(BUSINESS_LOCATION, styles["Normal"]),
             Spacer(1, 12),
             Paragraph(f"Tax Invoice {self.display_id}", styles["Heading2"]),
             Paragraph(f"Bill to: {self._business_name} (ABN {self._abn})", styles["Normal"]),

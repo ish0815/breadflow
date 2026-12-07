@@ -6,6 +6,7 @@ import sqlite3
 
 import bcrypt
 
+from business_profile import BUSINESS_NAME
 from database.db import get_db_connection
 
 # simple email check -- catches typos, not a strict RFC 5322 match
@@ -134,7 +135,7 @@ class User:
 
             if not row["is_active"]:
                 raise AccountDeactivatedError(
-                    "This account has been deactivated. Contact Bread Staple."
+                    f"This account has been deactivated. Contact {BUSINESS_NAME}."
                 )
 
             # FR-A1: record this login, using the DB's own clock not the app server's

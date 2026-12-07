@@ -5,6 +5,7 @@
 from app import app
 from database.db import get_db_connection
 from email_utils import mail
+from routes.owner import APP_BASE_URL
 
 app.config["TESTING"] = True
 client = app.test_client()
@@ -79,6 +80,9 @@ try:
     assert TEMP_PASSWORD in welcome_message.body, welcome_message.body
     assert EMAIL in welcome_message.body, welcome_message.body
     print("PASS: welcome email sent to the new client with their login email and temp password")
+
+    assert f"{APP_BASE_URL}/login" in welcome_message.body, welcome_message.body
+    print("PASS: welcome email includes a login link built from APP_BASE_URL")
 
     print("\nAll checks passed.")
 finally:

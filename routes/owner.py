@@ -1,6 +1,8 @@
 # routes/owner.py -- Module A: owner client management (FR-A2, FR-B2), plus the
 # Products master catalogue and Team (owner/driver account) management pages.
 
+import os
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from database.db import get_db_connection
@@ -15,6 +17,10 @@ from routes.auth import login_required
 
 owner_bp = Blueprint("owner", __name__)
 
+# Builds the login link shown in the welcome email and the Team "account
+# created" flash -- defaults to local dev; set to the real URL in production.
+APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://localhost:5000")
+
 
 # FR-A2: emails a newly created client their login credentials.
 def _notify_client_welcome(client, temp_password):
@@ -22,6 +28,7 @@ def _notify_client_welcome(client, temp_password):
         subject="Welcome to BreadFlow",
         recipients=[client.email],
         body=f"Hi {client.business_name}, your BreadFlow account has been created.\n\n"
+             f"Log in at {APP_BASE_URL}/login\n"
              f"Login email: {client.email}\nTemporary password: {temp_password}\n\n"
              f"Please log in and keep these details safe.",
     )
@@ -367,7 +374,11 @@ def add_team_account():
             "owner_team_form.html", form_data=request.form, error=str(exc)
         ), 400
 
-    flash(f"Account created for {email}. Temporary password: {temp_password}", "success")
+    flash(
+        f"Account created for {email}. Temporary password: {temp_password}. "
+        f"Log in at {APP_BASE_URL}/login",
+        "success",
+    )
     return redirect(url_for("owner.team_list"))
 
 

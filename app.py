@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, session, url_for
 from werkzeug.exceptions import RequestEntityTooLarge
 
+from business_profile import BUSINESS_LEGAL_NAME, BUSINESS_NAME
 from database.db import init_db
 from email_utils import mail
 from models.analytics import Analytics, fy_start_year, resolve_period_bounds
@@ -55,10 +56,12 @@ app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
 # itself -- stops an oversized request body being buffered into memory at all.
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024
 
-# FR-B1/FR-B4/FR-E2: Gmail SMTP for order/delivery notifications
-app.config["MAIL_SERVER"] = "smtp.gmail.com"
-app.config["MAIL_PORT"] = 587
-app.config["MAIL_USE_TLS"] = True
+# FR-B1/FR-B4/FR-E2: mail transport for order/delivery notifications -- defaults
+# match Gmail, but all three are overridable so a different provider (Outlook,
+# a business domain, etc.) only needs env vars changed, not a code change
+app.config["MAIL_SERVER"] = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
+app.config["MAIL_PORT"] = int(os.environ.get("MAIL_PORT", "587"))
+app.config["MAIL_USE_TLS"] = os.environ.get("MAIL_USE_TLS", "1") == "1"
 
 # Gmail app passwords are displayed in 4-char groups (e.g. "abcd efgh ijkl mnop")
 # purely for readability -- the actual secret has no spaces. Copy/pasting that
@@ -90,6 +93,13 @@ def inject_owner_nav_data():
     if session.get("role") == "owner":
         return {"owner_pending_count": Order.count_pending()}
     return {}
+
+
+# Lets every template reference the business's name/legal name from one place
+# (business_profile.py) instead of each page hardcoding its own copy of it.
+@app.context_processor
+def inject_business_profile():
+    return {"business_name": BUSINESS_NAME, "business_legal_name": BUSINESS_LEGAL_NAME}
 
 
 # FR-A3: wrong-role access lands here, not back at login.

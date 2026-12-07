@@ -9,7 +9,8 @@ It assumes a Linux server (a small VPS is enough) with Python available.
 - SQLite (single file database, no separate database server needed)
 - Gunicorn (production WSGI server, runs the Flask app)
 - ReportLab (generates invoice PDFs)
-- Flask-Mail over Gmail SMTP (sends order and delivery emails)
+- Flask-Mail over SMTP (Gmail by default, any provider works via env vars,
+  see "Setting up outbound email" below)
 - A reverse proxy such as nginx or Caddy in front of Gunicorn, for HTTPS
 
 ## Python version
@@ -28,9 +29,10 @@ pip install -r requirements.txt
 
 ## Environment variables
 
-BreadFlow reads all secrets from environment variables. There are no hardcoded
-fallbacks, so the app will refuse to start if `SECRET_KEY` is missing, and emails
-will fail to send if the mail variables are missing.
+BreadFlow reads all secrets and mail settings from environment variables.
+There are no hardcoded fallbacks for secrets, so the app will refuse to start
+if `SECRET_KEY` is missing, and emails will fail to send if the mail
+credentials are missing.
 
 Copy `.env.example` to `.env` and fill in real values:
 
@@ -41,19 +43,30 @@ cp .env.example .env
 | Variable | Purpose |
 |---|---|
 | `SECRET_KEY` | Signs session cookies. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"` and never reuse the value from development. |
-| `MAIL_USERNAME` | The Gmail address BreadFlow sends from, `breadstaple@gmail.com`. |
-| `MAIL_PASSWORD` | A Gmail app password for that account (steps below), not the normal Gmail password. |
+| `MAIL_USERNAME` | The bakery's business email address, the account BreadFlow sends from. |
+| `MAIL_PASSWORD` | The password (or app password, see below) for that account. |
 | `MAIL_DEFAULT_SENDER` | Usually the same as `MAIL_USERNAME`. |
+| `MAIL_SERVER` | The outgoing mail server. Defaults to `smtp.gmail.com` if not set. |
+| `MAIL_PORT` | The outgoing mail port. Defaults to `587` if not set. |
+| `MAIL_USE_TLS` | Whether to use TLS. Defaults to on (`1`) if not set. |
+| `APP_BASE_URL` | The app's own URL, used to build login links in emails and on-screen messages. Set this to the real production URL (with `https://`) once deployed. |
 | `FLASK_DEBUG` | Leave unset or `0` in production. Debug mode is only for local development and must never be on for real users, since it can expose source code and secrets through error pages. |
 
 `.env` must never be committed to git. It is already listed in `.gitignore`.
 
-## Making a Gmail app password for breadstaple@gmail.com
+## Setting up outbound email
 
-Gmail will not accept the account's normal password for sending mail from an app
-like BreadFlow. Instead:
+BreadFlow sends order, delivery, and invoice emails through whatever account
+you configure above, it is not tied to any provider in code. `MAIL_SERVER`,
+`MAIL_PORT`, and `MAIL_USE_TLS` default to Gmail's settings, but can be
+overridden for any other provider.
 
-1. Sign in to `breadstaple@gmail.com` at myaccount.google.com.
+### Example: using a Gmail account
+
+Gmail will not accept the account's normal password for sending mail from an
+app like BreadFlow. Instead:
+
+1. Sign in to the bakery's business Gmail account at myaccount.google.com.
 2. Turn on 2-Step Verification if it is not already on (Security section). Gmail
    will not offer app passwords until this is enabled.
 3. Go to Security, then App passwords.
@@ -63,6 +76,36 @@ like BreadFlow. Instead:
    in `.env` (or the server's environment variables), with no spaces.
 6. If this password is ever lost or the server is decommissioned, revoke it from
    the same App passwords page and generate a new one.
+7. Leave `MAIL_SERVER`/`MAIL_PORT`/`MAIL_USE_TLS` unset, since Gmail is the default.
+
+### Using a different provider
+
+If the bakery's business email is on Outlook/Microsoft 365, a custom business
+domain, or another provider, set `MAIL_SERVER` and `MAIL_PORT` to that
+provider's own SMTP settings instead (Microsoft 365, for example, uses
+`smtp.office365.com` on port `587`), and use that account's own credentials
+for `MAIL_USERNAME`/`MAIL_PASSWORD`. Check with the provider whether it also
+needs an app password rather than the normal account password, the same way
+Gmail does above.
+
+## Server timezone (important)
+
+Most cloud servers default to UTC, not Melbourne time. BreadFlow has no
+explicit timezone handling in code, its "today"/"this week" logic (dashboard
+stats, which orders are due for delivery today) relies entirely on the
+server's own operating system clock. If the server's OS timezone is wrong,
+every one of those figures will be silently wrong by hours, and it will not
+be obvious why.
+
+Before going live, set the server's OS timezone to Melbourne, for example on
+Ubuntu/Debian:
+
+```
+sudo timedatectl set-timezone Australia/Melbourne
+```
+
+Confirm it took effect with `timedatectl` (or `date`) before handing the
+server over.
 
 ## Setting up the database
 
@@ -143,3 +186,43 @@ grabbing a half-written file while the app is running. Keep at least a few weeks
 of these backups, and store them somewhere other than the same server, for
 example copied off to another machine or cloud storage, so a server failure does
 not take out the backups too.
+
+## Business settings
+
+Some behaviour in BreadFlow is driven by constants in the code rather than a
+settings screen. Changing any of these later means a code change, not just a
+config change, so it is worth checking they are right before go-live.
+
+### Confirmed with the client (interview/SRS)
+
+These were already established with Bread Staple and should not need
+rechecking, listed here only for traceability:
+
+- 10% production buffer added to every production list (FR-C2), in
+  `models/production.py`.
+- 4 delivery zones, with each client assigned exactly 2 fixed delivery days a
+  week, in `models/client.py` and `database/schema.sql`.
+- The business name and location shown on invoices and across the app, in
+  `business_profile.py`.
+- GST applies to delivery charges only, never to bakery products, in
+  `models/invoice.py` (verified in code: the delivery charge is always added
+  to the taxable total, and products default to GST-free unless a product is
+  explicitly flagged otherwise).
+- A single active driver, every approved order is auto-assigned to it, in
+  `models/driver.py` and `routes/orders.py`.
+
+### Still to confirm with Bread Staple
+
+These are guesses or placeholders that need an actual answer before go-live:
+
+- The delivery zone **names** themselves, currently "Western", "Northern",
+  "Eastern", "Southern" (the fact that there are 4 zones is confirmed, the
+  names are not), in `models/client.py`.
+- The invoice numbering format, currently `INV-0001`, in `models/invoice.py`.
+- The financial year start month, currently July (1 July to 30 June), in
+  `models/analytics.py`.
+- How many weeks ahead a client can book a delivery date, currently 8 weeks,
+  in `routes/orders.py`.
+- Which email account and provider to actually send from, see "Setting up
+  outbound email" above.
+- The server's timezone, see "Server timezone" above.

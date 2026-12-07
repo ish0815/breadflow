@@ -16,7 +16,7 @@
         {% endif %}
 
         {% if not products %}
-        <p>You don't have any approved products yet. Contact Bread Staple to get your catalogue set up.</p>
+        <p>You don't have any approved products yet. Contact {{ business_name }} to get your catalogue set up.</p>
         {% else %}
         <form method="post" action="{{ url_for('orders.client_order_form') }}" novalidate id="order-form">
             <div class="field">

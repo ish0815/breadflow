@@ -6,12 +6,12 @@
 <div class="login-page">
     <aside class="login-left">
         <div class="login-left-content">
-            <p class="brand-name-primary">Bread Staple</p>
+            <p class="brand-name-primary">{{ business_name }}</p>
             <p class="brand-name-secondary">Bakery</p>
             <hr class="brand-divider">
 
             <p class="brand-heading">BreadFlow</p>
-            <p class="brand-subtext">Order management<br>for Bread Staple Bakery</p>
+            <p class="brand-subtext">Order management<br>for {{ business_legal_name }}</p>
 
             <ul class="feature-list">
                 <li><span class="dot" aria-hidden="true"></span>Place and track orders</li>
@@ -24,7 +24,7 @@
         <!-- recoloured white logo, derived from the source PNG via alpha mask -->
         <img class="brand-logo-large"
              src="{{ url_for('static', filename='images/bread-staple-logo-white.png') }}"
-             alt="Bread Staple Bakery">
+             alt="{{ business_legal_name }}">
     </aside>
 
     <main class="login-right">
@@ -89,7 +89,7 @@
                 <button type="submit" class="btn-primary">Sign In</button>
             </form>
 
-            <p class="login-footer">Trouble logging in? Contact Bread Staple.</p>
+            <p class="login-footer">Trouble logging in? Contact {{ business_name }}.</p>
         </div>
     </main>
 </div>
