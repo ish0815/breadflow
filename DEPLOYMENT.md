@@ -95,8 +95,12 @@ Do not use `python app.py` in production, that runs Flask's own development
 server, which is not designed to handle real traffic safely. Instead run:
 
 ```
-gunicorn --bind 127.0.0.1:8000 wsgi:app
+gunicorn --workers 1 --bind 127.0.0.1:8000 wsgi:app
 ```
+
+Always use `--workers 1`. SQLite plus init_db() running on import is not safe
+across multiple processes, and one worker is more than enough for Bread
+Staple's traffic.
 
 `wsgi.py` is the entry point. Loading it applies any database schema updates
 automatically, the same way starting the app any other way does. Put this
