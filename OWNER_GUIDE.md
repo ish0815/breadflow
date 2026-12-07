@@ -74,14 +74,17 @@ successfully.
 
 ## Drivers and deliveries
 
-The driver portal is already live: a driver logs in on their own phone or
-device, sees today's docket (which client, which products, any special delivery
-instructions), and marks each delivery as done by uploading a photo as proof.
+When you approve an order, BreadFlow automatically puts it on your driver's
+docket, there is nothing extra you need to click. The driver logs in on their
+own phone or device, sees today's docket (which client, which products, any
+special delivery instructions), and marks each delivery as done by uploading a
+photo as proof.
 
-Setting up a new driver's account, or assigning a driver to a particular
-delivery, is not yet a button in your dashboard. For now, ask your developer to
-do this for you when a new driver joins or deliveries need reassigning. This
-guide will be updated once that becomes self-service.
+This assumes Bread Staple has one active driver account set up. If you ever see
+a message saying an order was approved but no driver could be assigned, it means
+there is no active driver account yet, ask your developer to set one up. Setting
+up a new driver's account is not yet a button in your dashboard, so for now that
+part still goes through your developer.
 
 ## Analytics
 
